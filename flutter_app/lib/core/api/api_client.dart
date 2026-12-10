@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../auth/token_storage.dart';
 import '../auth/auth_state.dart';
 
-const String kBaseUrl = 'http://192.168.0.107:8000/api';
+const String kBaseUrl = 'http://localhost:8000/api';
 //const String kBaseUrl = 'https://coo4869.pythonanywhere.com/api';
 
 /// Incrementing this counter triggers refresh on both Home and Content providers.
