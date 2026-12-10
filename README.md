@@ -33,7 +33,7 @@
     </td>
     <td align="center" width="33%">
       <img src="docs/images/screen_class.png" alt="Class Feed" width="230" /><br/>
-      <sub><strong>Class Page (MGSI)</strong></sub>
+      <sub><strong>Class Page</strong></sub>
     </td>
     <td align="center" width="33%">
       <img src="docs/images/screen_lesson_editor.png" alt="Lesson Editor" width="230" /><br/>
