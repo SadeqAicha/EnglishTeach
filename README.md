@@ -23,9 +23,38 @@
 
 **TeachEnglish** connects **Teachers** and **Students** in an interactive English learning environment. Teachers can create classes, build rich multimedia lessons (with AI generation), generate adaptive quizzes, launch **real-time live duel challenges**, and track student progress with AI-assisted error analysis. Students can join classes via invite codes, read lessons, complete quizzes & targeted exercises, compete in live challenges, and discuss via threaded comments.
 
-<p align="center">
-  <img src="docs/images/features_showcase.jpg" alt="TeachEnglish Feature Showcase" width="92%" />
-</p>
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_dashboard.png" alt="Teacher Dashboard" width="230" /><br/>
+      <sub><strong>Teacher Dashboard</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_class.png" alt="Class Feed" width="230" /><br/>
+      <sub><strong>Class Page (MGSI)</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_lesson_editor.png" alt="Lesson Editor" width="230" /><br/>
+      <sub><strong>Rich Lesson Editor</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_ai_generation.png" alt="AI Generation" width="230" /><br/>
+      <sub><strong>AI Generation Overlay</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_quiz_detail.png" alt="Quiz Detail & Missed Questions" width="230" /><br/>
+      <sub><strong>Quiz Detail & Error Stats</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/images/screen_live_challenge.png" alt="Live Challenge" width="230" /><br/>
+      <sub><strong>Live Challenge</strong></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -107,7 +136,12 @@ flowchart LR
 ├── docs/
 │   └── images/
 │       ├── banner.jpg
-│       └── features_showcase.jpg
+│       ├── screen_dashboard.png
+│       ├── screen_class.png
+│       ├── screen_lesson_editor.png
+│       ├── screen_ai_generation.png
+│       ├── screen_quiz_detail.png
+│       └── screen_live_challenge.png
 ├── backend/                    # Django + DRF + Channels API
 │   ├── accounts/               # Custom User model, JWT auth, profile, avatar
 │   ├── classes/                # Classes, enrollments, student roster

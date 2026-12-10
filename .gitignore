@@ -35,7 +35,9 @@ flutter_app/windows/flutter/ephemeral/
 /*.md
 !/README.md
 /*.pptx
-/*.zip
+*.zip
+*.mp4
+*.webm
 /.kiro/
 /.vscode/
 .DS_Store

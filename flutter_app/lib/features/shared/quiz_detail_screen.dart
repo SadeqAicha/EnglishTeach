@@ -950,115 +950,195 @@ class _QuizDetailScreenState extends ConsumerState<QuizDetailScreen>
     );
   }
 
-  // ── Top 3 Most Missed Questions (teacher) ─────────────────────────────────
+  // ── Top 3 Most Missed Questions (teacher — Challenge Insights style) ────────
 
   Widget _buildTopMissedQuestions(List topMissed) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.destructive.withAlpha(65)),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: AppTheme.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Container(
-              width: 32, height: 32,
-              decoration: BoxDecoration(
-                color: AppTheme.destructiveSoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.warning_amber_rounded,
-                  size: 18, color: AppTheme.destructive),
+          const Text(
+            'Most missed questions',
+            style: TextStyle(
+              color: AppTheme.primaryDark,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text(
-                'Top 3 Most Missed Questions',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryDark,
-                ),
-              ),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Tap a bar to view the question & answer.',
+            style: TextStyle(
+              color: AppTheme.mutedForeground,
+              fontSize: 12,
             ),
-          ]),
-          const SizedBox(height: 14),
-          ...topMissed.asMap().entries.map((e) {
-            final item = e.value as Map<String, dynamic>;
-            final prompt = item['prompt'] as String? ?? '';
-            final correctAns = item['correct_answer'] as String? ?? '';
-            final wrong = item['wrong_count'] as int? ?? 0;
-            final total = item['total_count'] as int? ?? 0;
-            final pct = (item['error_pct'] as num?)?.toDouble() ?? 0.0;
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 120,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: topMissed.asMap().entries.map((e) {
+                final item = e.value as Map<String, dynamic>;
+                final pct = (item['error_pct'] as num?)?.round() ?? 0;
+                final wrong = item['wrong_count'] as int? ?? 0;
+                final total = item['total_count'] as int? ?? 0;
+                final label = '#${e.key + 1}';
+                final barColor = pct >= 70
+                    ? AppTheme.destructive
+                    : pct >= 40
+                        ? const Color(0xFFF59E0B)
+                        : AppTheme.primary;
 
-            return Container(
-              margin: EdgeInsets.only(bottom: e.key < topMissed.length - 1 ? 10 : 0),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.background,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppTheme.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppTheme.destructiveSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '#${e.key + 1}',
-                        style: const TextStyle(
-                          color: AppTheme.destructive,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                return Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _showMissedQuestionDialog(
+                      item: item,
+                      label: label,
+                      pct: pct,
+                      wrong: wrong,
+                      total: total,
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${pct.toStringAsFixed(0)}% wrong ($wrong/$total)',
-                        style: const TextStyle(
-                          color: AppTheme.destructive,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              width: 20,
+                              height: (pct / 100 * 68).clamp(8.0, 68.0),
+                              decoration: BoxDecoration(
+                                color: barColor,
+                                borderRadius: BorderRadius.circular(7),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 6),
-                  Text(
-                    prompt,
-                    style: const TextStyle(
-                      color: AppTheme.primaryDark,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      height: 1.35,
+                        const SizedBox(height: 6),
+                        Text(
+                          '$pct%',
+                          style: const TextStyle(
+                            color: AppTheme.primaryDark,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          '$label ($wrong/$total)',
+                          style: const TextStyle(
+                            color: AppTheme.mutedForeground,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (correctAns.isNotEmpty) ...[
-                    const SizedBox(height: 5),
-                    Text(
-                      'Answer: $correctAns',
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showMissedQuestionDialog({
+    required Map<String, dynamic> item,
+    required String label,
+    required int pct,
+    required int wrong,
+    required int total,
+  }) {
+    final prompt = item['prompt'] as String? ?? '';
+    final correctAnswer = item['correct_answer'] as String? ?? '';
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppTheme.destructiveSoft,
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppTheme.destructive,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$pct% wrong ($wrong/$total)',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryDark,
+            ),
+          ),
+        ]),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (prompt.isNotEmpty) ...[
+              Text(
+                prompt,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primaryDark,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (correctAnswer.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.successSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(children: [
+                  const Icon(Icons.check_circle_rounded,
+                      color: AppTheme.scoreHigh, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Answer: $correctAnswer',
                       style: const TextStyle(
-                        color: AppTheme.scoreHigh,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF14532D),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
                       ),
                     ),
-                  ],
-                ],
+                  ),
+                ]),
               ),
-            );
-          }),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );

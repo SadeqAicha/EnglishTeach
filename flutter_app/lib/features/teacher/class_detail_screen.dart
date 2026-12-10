@@ -199,7 +199,7 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen>
         ]),
         if (_cls != null)
           Positioned(
-            bottom: 16,
+            bottom: MediaQuery.of(context).padding.bottom + 16,
             right: 16,
             child: QuickCreateFAB(
               classes: [_cls!],
