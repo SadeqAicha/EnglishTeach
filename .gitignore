@@ -33,6 +33,7 @@ flutter_app/windows/flutter/ephemeral/
 /lesson-and-letterbox-main/
 /page-refresh-main/
 /*.md
+!/README.md
 /*.pptx
 /*.zip
 /.kiro/
